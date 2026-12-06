@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Verdora{% endblock %}
+
+{% block content %}
+<section class="checkout-section">
+    <div class="container">
+        <div class="section-header mb-4">
+            <h2><i class="fas fa-credit-card"></i> Checkout</h2>
+        </div>
+        
+        <form method="POST" action="{{ url_for('process_order') }}" class="needs-validation" novalidate>
+            <div class="row">
+                <!-- Shipping Information -->
+                <div class="col-lg-7 mb-4">
+                    <div class="checkout-card">
+                        <h4 class="mb-4">Shipping Information</h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" value="{{ user.full_name }}" readonly>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" value="{{ user.phone }}" readonly>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Pincode</label>
+                                <input type="text" class="form-control" name="pincode" 
+                                       value="{{ user.pincode }}" placeholder="Enter pincode">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Shipping Address *</label>
+                            <textarea class="form-control" name="address" rows="4" 
+                                      placeholder="Enter complete shipping address" required>{{ user.address }}</textarea>
+                            <div class="invalid-feedback">Please enter shipping address.</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" value="{{ user.city }}" placeholder="City">
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" value="{{ user.state }}" placeholder="State">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="checkout-card mt-4">
+                        <h4 class="mb-4">Payment Method</h4>
+                        
+                        <div class="payment-methods">
+                            <div class="form-check payment-option">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="razorpay" value="razorpay" checked>
+                                <label class="form-check-label" for="razorpay">
+                                    <i class="fas fa-credit-card"></i> Razorpay
+                                    <small class="d-block text-muted">Credit/Debit Card, UPI, Net Banking</small>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check payment-option">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="paypal" value="paypal">
+                                <label class="form-check-label" for="paypal">
+                                    <i class="fab fa-paypal"></i> PayPal
+                                    <small class="d-block text-muted">Pay with PayPal account</small>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check payment-option">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="card" value="card">
+                                <label class="form-check-label" for="card">
+                                    <i class="fas fa-credit-card"></i> Credit/Debit Card
+                                    <small class="d-block text-muted">Visa, Mastercard, Rupay</small>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check payment-option">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="upi" value="upi">
+                                <label class="form-check-label" for="upi">
+                                    <i class="fas fa-mobile-alt"></i> UPI
+                                    <small class="d-block text-muted">Google Pay, PhonePe, Paytm</small>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check payment-option">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="cod" value="cod">
+                                <label class="form-check-label" for="cod">
+                                    <i class="fas fa-money-bill-wave"></i> Cash on Delivery
+                                    <small class="d-block text-muted">Pay when you receive</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <div class="col-lg-5 mb-4">
+                    <div class="checkout-summary">
+                        <h4 class="mb-4">Order Summary</h4>
+                        
+                        <div class="order-items">
+                            {% for item in cart_items %}
+                            <div class="order-item">
+                                <div>
+                                    <h6>{{ item.item_name }}</h6>
+                                    <small class="text-muted">Qty: {{ item.quantity }}</small>
+                                </div>
+                                <div>
+                                    <strong>₹{{ (item.price * (100 - item.discount_percent) / 100 * item.quantity)|round(2) }}</strong>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span>₹{{ total }}</span>
+                        </div>
+                        
+                        {% if discount_amount > 0 %}
+                        <div class="summary-row text-success">
+                            <span>Discount:</span>
+                            <span>-₹{{ discount_amount }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="summary-row">
+                            <span>Shipping:</span>
+                            <span class="text-success">FREE</span>
+                        </div>
+                        
+                        <div class="summary-row">
+                            <span>Tax (GST 18%):</span>
+                            <span>₹{{ (final_amount * 0.18)|round(2) }}</span>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="summary-row total-row">
+                            <span><strong>Total Amount:</strong></span>
+                            <span><strong>₹{{ (final_amount * 1.18)|round(2) }}</strong></span>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">
+                            <i class="fas fa-lock"></i> Place Order
+                        </button>
+                        
+                        <div class="security-badges mt-3 text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt"></i> Secure Payment
+                                <span class="mx-2">|</span>
+                                <i class="fas fa-lock"></i> SSL Encrypted
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Form validation
+(function() {
+    'use strict';
+    var forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>
+{% endblock %}

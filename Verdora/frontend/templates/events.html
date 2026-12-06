@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Events - Verdora{% endblock %}
+
+{% block content %}
+<section class="events-section">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2>Upcoming Events</h2>
+            <p>Join us in our environmental initiatives and community programs</p>
+        </div>
+        
+        {% if events %}
+        <div class="row">
+            {% for event in events %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="event-card {% if event.event_type == 'plantation_drive' %}event-plantation{% elif event.event_type == 'workshop' %}event-workshop{% elif event.event_type == 'donation' %}event-donation{% elif event.event_type == 'learning_session' %}event-learning{% else %}event-showcase{% endif %}">
+                    <div class="event-type-badge">
+                        {% if event.event_type == 'plantation_drive' %}
+                            <i class="fas fa-tree"></i> Plantation Drive
+                        {% elif event.event_type == 'workshop' %}
+                            <i class="fas fa-tools"></i> Workshop
+                        {% elif event.event_type == 'donation' %}
+                            <i class="fas fa-hand-holding-heart"></i> Donation
+                        {% elif event.event_type == 'learning_session' %}
+                            <i class="fas fa-graduation-cap"></i> Learning Session
+                        {% else %}
+                            <i class="fas fa-flask"></i> Lab Showcase
+                        {% endif %}
+                    </div>
+                    
+                    <div class="event-icon-wrapper">
+                        {% if event.event_type == 'plantation_drive' %}
+                            <i class="fas fa-tree"></i>
+                        {% elif event.event_type == 'workshop' %}
+                            <i class="fas fa-tools"></i>
+                        {% elif event.event_type == 'donation' %}
+                            <i class="fas fa-hand-holding-heart"></i>
+                        {% elif event.event_type == 'learning_session' %}
+                            <i class="fas fa-graduation-cap"></i>
+                        {% else %}
+                            <i class="fas fa-flask"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="event-content">
+                        <h4 class="event-title">{{ event.event_name }}</h4>
+                        <p class="event-description">{{ event.description }}</p>
+                        
+                        <div class="event-details">
+                            <div class="event-detail-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>{{ event.event_date.strftime('%B %d, %Y') if event.event_date else 'TBA' }}</span>
+                            </div>
+                            
+                            <div class="event-detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ event.event_time.strftime('%I:%M %p') if event.event_time else 'TBA' }}</span>
+                            </div>
+                            
+                            <div class="event-detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ event.location if event.location else 'Location TBA' }}</span>
+                            </div>
+                            
+                            {% if event.max_participants %}
+                            <div class="event-detail-item">
+                                <i class="fas fa-users"></i>
+                                <span>Max {{ event.max_participants }} participants</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if session.user_id %}
+                        <a href="{{ url_for('register_event', event_id=event.event_id) }}" 
+                           class="btn btn-primary w-100 mt-3">
+                            <i class="fas fa-user-plus"></i> Register Now
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary w-100 mt-3">
+                            <i class="fas fa-sign-in-alt"></i> Login to Register
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+            <h4>No Upcoming Events</h4>
+            <p class="text-muted">Check back soon for new events and programs!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Event Types Info -->
+<section class="event-types-section">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2>Our Event Types</h2>
+            <p>Explore different ways to engage with Verdora community</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="event-type-info">
+                    <i class="fas fa-tree"></i>
+                    <h4>Plantation Drives</h4>
+                    <p>Join hands with fellow nature enthusiasts to plant trees and create greener spaces in our community.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="event-type-info">
+                    <i class="fas fa-tools"></i>
+                    <h4>Workshops</h4>
+                    <p>Learn practical skills in gardening, plant care, composting, and sustainable living from experts.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="event-type-info">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h4>Learning Sessions</h4>
+                    <p>Educational programs about plant science, biodiversity, and environmental conservation.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="event-type-info">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <h4>Donation Programs</h4>
+                    <p>Contribute to our initiatives by donating plants, supplies, or funds to support green schools and communities.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="event-type-info">
+                    <i class="fas fa-flask"></i>
+                    <h4>Lab Showcases</h4>
+                    <p>Discover cutting-edge plant cultivation techniques and explore the future of sustainable agriculture.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="event-type-info">
+                    <i class="fas fa-users"></i>
+                    <h4>Community Meetups</h4>
+                    <p>Connect with fellow plant lovers, share experiences, and build lasting friendships.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

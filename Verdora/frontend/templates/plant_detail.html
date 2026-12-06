@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}{{ plant.plant_name }} - Verdora{% endblock %}
+
+{% block content %}
+<section class="product-detail-section">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('shopping') }}">Shop</a></li>
+                <li class="breadcrumb-item active">{{ plant.plant_name }}</li>
+            </ol>
+        </nav>
+        
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="product-detail-image">
+                    {% if plant.discount_percent > 0 %}
+                    <span class="discount-badge-large">-{{ plant.discount_percent }}%</span>
+                    {% endif %}
+                    <i class="fas fa-leaf product-detail-icon"></i>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="product-detail-info">
+                    <span class="product-category-badge">{{ plant.category_name }}</span>
+                    <h1 class="product-detail-title">{{ plant.plant_name }}</h1>
+                    <p class="product-scientific-name">
+                        <i>{{ plant.scientific_name }}</i>
+                    </p>
+                    
+                    <div class="product-detail-price">
+                        {% if plant.discount_percent > 0 %}
+                        <span class="original-price-large">₹{{ plant.price }}</span>
+                        <span class="discounted-price-large">₹{{ (plant.price * (100 - plant.discount_percent) / 100)|round(2) }}</span>
+                        <span class="savings-badge">Save ₹{{ (plant.price * plant.discount_percent / 100)|round(2) }}</span>
+                        {% else %}
+                        <span class="current-price-large">₹{{ plant.price }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="product-stock mb-3">
+                        {% if plant.stock_quantity > 10 %}
+                        <span class="badge bg-success"><i class="fas fa-check"></i> In Stock</span>
+                        {% elif plant.stock_quantity > 0 %}
+                        <span class="badge bg-warning"><i class="fas fa-exclamation"></i> Only {{ plant.stock_quantity }} left</span>
+                        {% else %}
+                        <span class="badge bg-danger"><i class="fas fa-times"></i> Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="product-description">{{ plant.description }}</p>
+                    
+                    <form method="POST" action="{{ url_for('add_to_cart') }}">
+                        <input type="hidden" name="item_type" value="plant">
+                        <input type="hidden" name="item_id" value="{{ plant.plant_id }}">
+                        
+                        <div class="quantity-selector mb-3">
+                            <label class="form-label">Quantity:</label>
+                            <input type="number" class="form-control" name="quantity" value="1" min="1" max="{{ plant.stock_quantity }}">
+                        </div>
+                        
+                        {% if session.user_id %}
+                            {% if plant.stock_quantity > 0 %}
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-2">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn btn-secondary btn-lg w-100 mb-2" disabled>
+                                <i class="fas fa-times"></i> Out of Stock
+                            </button>
+                            {% endif %}
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="fas fa-sign-in-alt"></i> Login to Purchase
+                        </a>
+                        {% endif %}
+                    </form>
+                    
+                    <div class="product-features mt-4">
+                        <div class="feature-item">
+                            <i class="fas fa-truck"></i>
+                            <span>Free Shipping on orders above ₹999</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>100% Healthy Plant Guarantee</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-redo"></i>
+                            <span>7 Days Replacement Policy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detailed Information Tabs -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <ul class="nav nav-tabs product-tabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#details">
+                            Details
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#benefits">
+                            Benefits
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#care">
+                            Care Instructions
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#precautions">
+                            Precautions
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content product-tab-content">
+                    <div class="tab-pane fade show active" id="details">
+                        <h5>Plant Details</h5>
+                        <p><strong>Scientific Name:</strong> {{ plant.scientific_name }}</p>
+                        <p><strong>Origin:</strong> {{ plant.origin }}</p>
+                        <p><strong>Uses:</strong> {{ plant.uses }}</p>
+                        <p>{{ plant.description }}</p>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="benefits">
+                        <h5>Benefits</h5>
+                        <p>{{ plant.benefits }}</p>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="care">
+                        <h5>Care Instructions</h5>
+                        <p>{{ plant.care_instructions or 'Care instructions will be provided with the plant.' }}</p>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="precautions">
+                        <h5>Precautions</h5>
+                        <p>{{ plant.precautions }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
